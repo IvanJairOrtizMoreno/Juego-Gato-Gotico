@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe: Gothic Chronicles</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Gothic & Modern Aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=MedievalSharp&family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        gothicTitle: ['"Cinzel Decorative"', 'serif'],
+                        gothicSub: ['"MedievalSharp"', 'cursive'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 2s infinite alternate',
+                        'float-particles': 'floatParticles 10s infinite linear',
+                        'flicker': 'flicker 0.5s infinite alternate',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #050508;
+            background-image: 
+                radial-gradient(circle at 50% 30%, #1e0b36 0%, #050508 80%);
+            overflow-x: hidden;
+        }
+
+        /* Gothic Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d0d12;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5a189a;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9d4edd;
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                box-shadow: 0 0 10px rgba(157, 78, 221, 0.2), inset 0 0 5px rgba(157, 78, 221, 0.1);
+                border-color: #3c166d;
+            }
+            100% {
+                box-shadow: 0 0 25px rgba(157, 78, 221, 0.6), inset 0 0 12px rgba(157, 78, 221, 0.3);
+                border-color: #9d4edd;
+            }
+        }
+
+        @keyframes floatParticles {
+            0% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+            50% { opacity: 0.4; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        .gothic-panel {
+            background: rgba(10, 10, 14, 0.85);
+            border: 2px solid #240046;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 1px 3px rgba(157, 78, 221, 0.1);
+            backdrop-filter: blur(12px);
+        }
+
+        .gothic-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid #5a189a;
+            background: linear-gradient(135deg, #10002b 0%, #240046 100%);
+        }
+
+        .gothic-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(157, 78, 221, 0.3), transparent);
+            transition: all 0.5s;
+        }
+
+        .gothic-btn:hover::before {
+            left: 100%;
+        }
+
+        .gothic-btn:hover {
+            box-shadow: 0 0 15px #9d4edd;
+            border-color: #c77dff;
+            transform: translateY(-2px);
+        }
+
+        .gothic-cell {
+            background: rgba(18, 10, 28, 0.4);
+            border: 1px solid #3c166d;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gothic-cell:hover:not(:disabled) {
+            background: rgba(60, 22, 109, 0.3);
+            border-color: #9d4edd;
+            box-shadow: inset 0 0 12px rgba(157, 78, 221, 0.4);
+        }
+
+        /* Sparkles/Mystic Particles container */
+        #ambient-particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between selection:bg-purple-900 selection:text-purple-100">
+
+    <!-- Ambient Particles Layer -->
+    <div id="ambient-particles"></div>
+
+    <!-- Header / Title Banner -->
+    <header class="w-full py-6 px-4 z-10 border-b border-purple-950/40 bg-black/40 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <svg class="w-8 h-8 text-purple-500 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+                </svg>
+                <h1 class="font-gothicTitle text-2xl md:text-3xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-slate-100 via-purple-400 to-slate-200">
+                    MORTAL KNOTS
+                </h1>
+            </div>
+            <p class="font-gothicSub text-xs md:text-sm tracking-wider text-purple-400 italic">
+                "Donde las almas desafían al destino en tres trazos..."
+            </p>
+            <button onclick="toggleAudio()" id="btn-audio" class="px-3 py-1.5 rounded-full border border-purple-900 bg-black/60 hover:bg-purple-950/40 text-xs flex items-center gap-2 transition-all">
+                <span id="audio-icon">🔊</span> <span id="audio-status">Sonido Activo</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="w-full max-w-6xl mx-auto px-4 py-8 flex-grow flex items-center justify-center z-10">
+        
+        <!-- SCREEN 1: Setup / Lobby (Active by default) -->
+        <section id="screen-setup" class="w-full max-w-lg mx-auto gothic-panel rounded-2xl p-6 md:p-8 transition-all duration-500 scale-100">
+            <h2 class="font-gothicTitle text-2xl md:text-3xl text-center mb-6 text-purple-300">Entrar a la Cripta</h2>
+            <div class="space-y-6">
+                
+                <!-- Game Mode Selection -->
+                <div>
+                    <label class="block text-sm font-gothicSub text-purple-400 mb-2 uppercase tracking-widest">Modo de Combate</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="selectMode('ai')" id="btn-mode-ai" class="py-3 px-4 rounded-xl border border-purple-500/50 bg-[#240046]/30 text-slate-100 font-medium transition-all duration-300 shadow-[0_0_10px_rgba(157,78,221,0.2)]">
+                            <span class="block text-lg font-gothicSub">Vs Espectro</span>
+                            <span class="text-[10px] text-purple-300 uppercase">Inteligencia Artificial</span>
+                        </button>
+                        <button onclick="selectMode('pvp')" id="btn-mode-pvp" class="py-3 px-4 rounded-xl border border-purple-950 bg-black/40 text-slate-400 font-medium transition-all duration-300">
+                            <span class="block text-lg font-gothicSub">Duelo Local</span>
+                            <span class="text-[10px] text-purple-500 uppercase">2 Jugadores</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Player 1 Setup -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-gothicSub text-purple-400 uppercase tracking-widest">Jugador 1 (Tú)</label>
+                    <div class="relative">
+                        <input type="text" id="p1-name" value="Invocador" maxlength="15" class="w-full px-4 py-3 bg-black/60 border border-purple-950 focus:border-purple-500 rounded-xl outline-none text-slate-200 placeholder-purple-900 transition-all font-sans text-sm" placeholder="Escribe tu nombre de pila...">
+                        <span class="absolute right-3 top-3.5 text-xs text-purple-600 font-gothicSub">MORTAL</span>
+                    </div>
+
+                    <!-- Symbol Selector -->
+                    <div>
+                        <span class="block text-xs font-gothicSub text-purple-500 mb-2 uppercase">Elige tu Sello Cósmico:</span>
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Cross Selector -->
+                            <button onclick="selectSymbol('X')" id="symbol-x-btn" class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-purple-500 bg-purple-950/30 text-white transition-all shadow-[0_0_15px_rgba(157,78,221,0.3)]">
+                                <svg class="w-10 h-10 mb-1 text-slate-100" viewBox="0 0 100 100">
+                                    <line x1="20" y1="20" x2="80" y2="80" stroke="currentColor" stroke-width="12" stroke-linecap="round" />
+                                    <line x1="80" y1="20" x2="20" y2="80" stroke="currentColor" stroke-width="12" stroke-linecap="round" />
+                                    <!-- Gothic ornate details -->
+                                    <circle cx="50" cy="50" r="10" fill="#9d4edd" />
+                                    <line x1="50" y1="10" x2="50" y2="90" stroke="#9d4edd" stroke-width="2" stroke-dasharray="4,4" />
+                                    <line x1="10" y1="50" x2="90" y2="50" stroke="#9d4edd" stroke-width="2" stroke-dasharray="4,4" />
+                                </svg>
+                                <span class="text-xs font-gothicSub tracking-widest text-slate-100">CRUZ DEL ABISMO (X)</span>
+                            </button>
+                            <!-- Circle Selector -->
+                            <button onclick="selectSymbol('O')" id="symbol-o-btn" class="flex flex-col items-center justify-center p-3 rounded-xl border border-purple-950 bg-black/60 text-slate-500 hover:text-slate-200 transition-all">
+                                <svg class="w-10 h-10 mb-1" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="30" stroke="currentColor" stroke-width="12" fill="none" stroke-linecap="round" />
+                                    <!-- Gothic ornate details -->
+                                    <polygon points="50,15 55,45 85,50 55,55 50,85 45,55 15,50 45,45" fill="#9d4edd" opacity="0.5"/>
+                                </svg>
+                                <span class="text-xs font-gothicSub tracking-widest">SELLO DEL DESTINO (O)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Player 2 Setup (Conditional based on mode) -->
+                <div id="p2-config-panel" class="space-y-3 hidden opacity-0 transition-all duration-300">
+                    <label class="block text-sm font-gothicSub text-purple-400 uppercase tracking-widest">Jugador 2</label>
+                    <div class="relative">
+                        <input type="text" id="p2-name" value="Nigromante" maxlength="15" class="w-full px-4 py-3 bg-black/60 border border-purple-950 focus:border-purple-500 rounded-xl outline-none text-slate-200 placeholder-purple-900 transition-all font-sans text-sm" placeholder="Nombre del rival...">
+                        <span class="absolute right-3 top-3.5 text-xs text-purple-600 font-gothicSub">RIVAL</span>
+                    </div>
+                </div>
+
+                <!-- Start Match Button -->
+                <button onclick="startMatch()" class="w-full py-4 rounded-xl font-gothicTitle text-xl text-slate-100 shadow-lg gothic-btn tracking-widest border border-purple-500">
+                    INICIAR CONJURACIÓN
+                </button>
+
+            </div>
+        </section>
+
+        <!-- SCREEN 2: The Crypt Game Board (Hidden by default) -->
+        <section id="screen-game" class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 hidden opacity-0 transition-all duration-500">
+            
+            <!-- Side Panel Left: Scores and Active Status -->
+            <div class="lg:col-span-4 flex flex-col justify-between gap-6">
+                
+                <!-- Player Status Box P1 -->
+                <div id="panel-p1" class="gothic-panel rounded-2xl p-5 flex items-center justify-between transition-all duration-300 border-l-4 border-l-purple-500">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse inline-block"></span>
+                            <span class="text-xs text-purple-400 font-gothicSub tracking-wider uppercase">Invocador I</span>
+                        </div>
+                        <h3 id="game-p1-name" class="font-gothicTitle text-xl text-slate-100 truncate max-w-[160px]">-</h3>
+                    </div>
+                    <div class="text-right flex items-center gap-4">
+                        <div class="text-center">
+                            <span class="block text-[10px] text-purple-500 uppercase font-gothicSub">Victorias</span>
+                            <span id="score-p1" class="font-gothicTitle text-3xl text-purple-300">0</span>
+                        </div>
+                        <div id="p1-symbol-badge" class="w-12 h-12 flex items-center justify-center rounded-lg bg-black/60 border border-purple-900">
+                            <!-- Injected SVG symbol -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Versus Divider -->
+                <div class="text-center font-gothicTitle text-lg text-purple-600/60 flex items-center justify-center gap-4 py-2">
+                    <span class="h-[1px] w-full bg-gradient-to-r from-transparent to-purple-950"></span>
+                    <span>VS</span>
+                    <span class="h-[1px] w-full bg-gradient-to-l from-transparent to-purple-950"></span>
+                </div>
+
+                <!-- Player Status Box P2 / CPU -->
+                <div id="panel-p2" class="gothic-panel rounded-2xl p-5 flex items-center justify-between transition-all duration-300">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-zinc-700 inline-block" id="status-dot-p2"></span>
+                            <span class="text-xs text-slate-400 font-gothicSub tracking-wider uppercase" id="game-p2-role">Espectro CPU</span>
+                        </div>
+                        <h3 id="game-p2-name" class="font-gothicTitle text-xl text-slate-300 truncate max-w-[160px]">-</h3>
+                    </div>
+                    <div class="text-right flex items-center gap-4">
+                        <div class="text-center">
+                            <span class="block text-[10px] text-zinc-500 uppercase font-gothicSub">Victorias</span>
+                            <span id="score-p2" class="font-gothicTitle text-3xl text-slate-400">0</span>
+                        </div>
+                        <div id="p2-symbol-badge" class="w-12 h-12 flex items-center justify-center rounded-lg bg-black/60 border border-purple-950">
+                            <!-- Injected SVG symbol -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- General Game Counters -->
+                <div class="gothic-panel rounded-2xl p-4 flex justify-around text-center">
+                    <div>
+                        <p class="text-[10px] uppercase font-gothicSub text-purple-500">Rondas Jugadas</p>
+                        <p id="counter-rounds" class="text-2xl font-gothicTitle text-slate-100">1</p>
+                    </div>
+                    <div class="w-[1px] bg-purple-950"></div>
+                    <div>
+                        <p class="text-[10px] uppercase font-gothicSub text-purple-500">Empates / Vacío</p>
+                        <p id="score-ties" class="text-2xl font-gothicTitle text-purple-400">0</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Side Panel Center: The Tic-Tac-Toe Grid -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                
+                <!-- Turn indicator ribbon -->
+                <div class="w-full text-center py-2 px-4 rounded-t-xl bg-purple-950/20 border-t border-x border-purple-900/60 mb-[-1px]">
+                    <span class="text-xs tracking-widest font-gothicSub uppercase text-purple-400" id="turn-banner">
+                        El turno pertenece al <span class="text-slate-100" id="current-turn-name">-</span>
+                    </span>
+                </div>
+
+                <!-- Game Grid with modern-gothic aesthetic -->
+                <div class="relative w-full aspect-square max-w-[400px] bg-black/90 rounded-b-2xl border-2 border-[#3c166d] shadow-[0_0_30px_rgba(36,0,70,0.6)] p-3">
+                    
+                    <!-- Decorative inner corners -->
+                    <div class="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-purple-700 pointer-events-none"></div>
+                    <div class="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-purple-700 pointer-events-none"></div>
+                    <div class="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-purple-700 pointer-events-none"></div>
+                    <div class="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-purple-700 pointer-events-none"></div>
+
+                    <!-- 3x3 Grid Board -->
+                    <div class="grid grid-cols-3 grid-rows-3 h-full gap-2.5">
+                        <button onclick="cellClicked(0)" id="cell-0" class="gothic-cell rounded-lg flex items-center justify-center p-4 focus:outline-none"></button>
+                        <button onclick="cellClicked(1)" id="cell-1" class="gothic-cell rounded-lg flex items-center justify-center p-4 focus:outline-none"></button>
+                        <button onclick="cellClicked(2)" id="cell-2" class="gothic-cell rounded-lg flex items-center justify-center p-4 focus:outline-none"></button>
+                        <button onclick="cellClicked(3)" id="cell-3" class="gothic-cell rounded-lg flex items-center justify-center p-4 focus:outline-none"></button>
+                        <button onclick="cellClicked(4)" id="cell-4" class="gothic-cell rounded-lg flex items-center justify-center p-4 focus:outline-none"></button>
+                        <button onclick="cellClicked(5)" id="cell-5" class="gothic-cell rounded-lg flex items-center justify-center p-4 focus:outline-none"></button>
+                        <button onclick="cellClicked(6)" id="cell-6" class="gothic-cell rounded-lg flex items-center justify-center p-4 focus:outline-none"></button>
+                        <button onclick="cellClicked(7)" id="cell-7" class="gothic-cell rounded-lg flex items-center justify-center p-4 focus:outline-none"></button>
+                        <button onclick="cellClicked(8)" id="cell-8" class="gothic-cell rounded-lg flex items-center justify-center p-4 focus:outline-none"></button>
+                    </div>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <div class="w-full max-w-[400px] mt-6 grid grid-cols-2 gap-4">
+                    <button onclick="resetBoardOnly()" class="py-2.5 rounded-lg text-xs font-gothicSub tracking-widest text-slate-100 border border-purple-900 bg-purple-950/20 hover:bg-purple-950/40 transition-all flex items-center justify-center gap-2">
+                        <span>♻️</span> Siguiente Ronda
+                    </button>
+                    <button onclick="confirmResetAll()" class="py-2.5 rounded-lg text-xs font-gothicSub tracking-widest text-slate-400 border border-zinc-900 bg-zinc-950/40 hover:text-red-400 hover:border-red-950 transition-all flex items-center justify-center gap-2">
+                        <span>🩸</span> Reiniciar Todo
+                    </button>
+                </div>
+                <button onclick="backToSetup()" class="text-xs font-sans tracking-wide text-purple-600 hover:text-purple-400 transition-all mt-4 underline underline-offset-4">
+                    Abandonar duelo (Regresar al menú)
+                </button>
+            </div>
+
+            <!-- Side Panel Right: Book of Souls (History Tracker) -->
+            <div class="lg:col-span-4 flex flex-col h-full min-h-[300px]">
+                <div class="gothic-panel rounded-2xl p-5 flex flex-col h-full flex-grow">
+                    <div class="flex items-center gap-2 mb-4 border-b border-purple-950 pb-3">
+                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                        <h3 class="font-gothicTitle text-md text-purple-300">Libro de Almas</h3>
+                    </div>
+                    
+                    <!-- Chronicle Scrollable Content -->
+                    <div id="chronicle-feed" class="flex-grow overflow-y-auto space-y-3 max-h-[320px] pr-2 text-xs font-sans">
+                        <!-- Default placeholder -->
+                        <div id="chronicle-empty" class="text-center py-10 text-zinc-600 italic">
+                            El libro permanece en blanco. Aguardando el veredicto del primer duelo...
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-purple-950 text-[10px] text-purple-600 text-center font-gothicSub uppercase tracking-wider">
+                        "Eterno es el veredicto del destino"
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Round Winner Custom Modal Overlay -->
+    <div id="winner-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-50 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="gothic-panel max-w-md w-full mx-4 rounded-3xl p-8 text-center border-t-4 border-t-purple-500 relative overflow-hidden shadow-[0_0_50px_rgba(157,78,221,0.5)]">
+            
+            <!-- Spooky gothic aura / light effects in modal -->
+            <div class="absolute -top-20 left-1/2 transform -translate-x-1/2 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl"></div>
+
+            <p class="font-gothicSub text-xs tracking-widest text-purple-500 uppercase mb-2" id="modal-subtitle">RONDA FINALIZADA</p>
+            <h2 class="font-gothicTitle text-3xl text-slate-100 mb-6 tracking-wide leading-tight" id="modal-title">¡El Abismo reclama victoria!</h2>
+            
+            <!-- Large Symbol Display Box -->
+            <div class="w-24 h-24 mx-auto mb-6 flex items-center justify-center bg-black/60 border border-purple-900 rounded-2xl" id="modal-winner-symbol">
+                <!-- Large SVG symbol dynamic injection -->
+            </div>
+
+            <p class="font-sans text-sm text-purple-300/80 italic mb-8 max-w-xs mx-auto" id="modal-desc">
+                "La astucia guió sus trazos, dejando al rival sumido en las sombras de la derrota."
+            </p>
+
+            <div class="space-y-3">
+                <button onclick="closeWinnerModalAndNext()" class="w-full py-3 rounded-xl font-gothicSub tracking-widest text-slate-100 shadow-md gothic-btn">
+                    SIGUIENTE RONDA
+                </button>
+                <button onclick="closeModalOnly()" class="w-full py-2 text-xs font-sans text-slate-500 hover:text-slate-300 transition-all">
+                    Revisar tablero actual
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Notification/Message Box Overlay (To avoid using system alerts) -->
+    <div id="custom-alert" class="fixed bottom-6 right-6 gothic-panel rounded-xl py-3 px-5 z-50 shadow-2xl border-l-4 border-purple-500 opacity-0 pointer-events-none translate-y-2 transition-all duration-300 max-w-sm">
+        <div class="flex items-center gap-3">
+            <span class="text-xl">🕯️</span>
+            <div>
+                <p id="alert-message" class="text-xs font-sans text-slate-200 font-medium"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full py-4 text-center border-t border-purple-950/20 bg-black/90 text-[10px] text-purple-800 font-gothicSub tracking-widest z-10">
+        © 2026 MORTAL KNOTS - CRÓNICAS GÓTICAS DE TRES EN RAYA. TODOS LOS DERECHOS CONDENADOS.
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        
+        // --- Web Audio Synthesizer (Atmospheric Gothic Sound effects) ---
+        let audioActive = true;
+        let audioContext = null;
+
+        function playSound(type) {
+            if (!audioActive) return;
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+
+                const now = audioContext.currentTime;
+
+                if (type === 'click') {
+                    // Spooky short stone/metallic thud sound
+                    const osc1 = audioContext.createOscillator();
+                    const osc2 = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    osc1.type = 'sawtooth';
+                    osc1.frequency.setValueAtTime(120, now);
+                    osc1.frequency.exponentialRampToValueAtTime(40, now + 0.15);
+
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(80, now);
+                    osc2.frequency.exponentialRampToValueAtTime(30, now + 0.15);
+
+                    gainNode.gain.setValueAtTime(0.2, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+
+                    osc1.connect(gainNode);
+                    osc2.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+
+                    osc1.start(now);
+                    osc2.start(now);
+                    osc1.stop(now + 0.15);
+                    osc2.stop(now + 0.15);
+
+                } else if (type === 'win') {
+                    // Gothic Church Bell effect with resonant harmonics
+                    const frequencies = [110, 165, 220, 275, 330]; // Cathedral minor chord resonance
+                    frequencies.forEach((freq, idx) => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+                        
+                        // Slightly detune to give a majestic / haunting vibrato
+                        osc.detune.setValueAtTime(idx * 5, now);
+
+                        // Slow attack, long ominous decay
+                        const volume = 0.15 / frequencies.length;
+                        gain.gain.setValueAtTime(0, now);
+                        gain.gain.linearRampToValueAtTime(volume, now + 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
+
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+
+                        osc.start(now);
+                        osc.stop(now + 2.5);
+                    });
+                } else if (type === 'tie') {
+                    // Haunting low howling wind sound
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(90, now);
+                    osc.frequency.linearRampToValueAtTime(50, now + 1.0);
+                    
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 1.2);
+                }
+            } catch (err) {
+                console.warn("Audio Context init blocked or not supported yet:", err);
+            }
+        }
+
+        function toggleAudio() {
+            audioActive = !audioActive;
+            const btn = document.getElementById('btn-audio');
+            const icon = document.getElementById('audio-icon');
+            const txt = document.getElementById('audio-status');
+            if (audioActive) {
+                icon.textContent = "🔊";
+                txt.textContent = "Sonido Activo";
+                btn.className = "px-3 py-1.5 rounded-full border border-purple-900 bg-black/60 hover:bg-purple-950/40 text-xs flex items-center gap-2 transition-all";
+            } else {
+                icon.textContent = "🔇";
+                txt.textContent = "Silenciado";
+                btn.className = "px-3 py-1.5 rounded-full border border-zinc-900 bg-black/30 hover:bg-zinc-950/40 text-xs flex items-center gap-2 transition-all text-zinc-500";
+            }
+        }
+
+        // Beautiful SVG Assets for Cross & Circle
+        const SVG_CROSS = `
+            <svg class="w-14 h-14 md:w-16 md:h-16 text-slate-100 drop-shadow-[0_0_8px_rgba(255,255,255,0.7)]" viewBox="0 0 100 100">
+                <path d="M20 20 L80 80 M80 20 L20 80" stroke="currentColor" stroke-width="12" stroke-linecap="round" />
+                <circle cx="50" cy="50" r="11" fill="#7b2cbf" stroke="#fff" stroke-width="2" />
+                <line x1="50" y1="10" x2="50" y2="90" stroke="#7b2cbf" stroke-width="1.5" stroke-dasharray="3,3" />
+                <line x1="10" y1="50" x2="90" y2="50" stroke="#7b2cbf" stroke-width="1.5" stroke-dasharray="3,3" />
+            </svg>
+        `;
+
+        const SVG_CIRCLE = `
+            <svg class="w-14 h-14 md:w-16 md:h-16 text-purple-400 drop-shadow-[0_0_8px_rgba(157,78,221,0.7)]" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="28" stroke="currentColor" stroke-width="12" fill="none" stroke-linecap="round" />
+                <polygon points="50,15 54,38 78,42 54,46 50,70 46,46 22,42 46,38" fill="#e0aaff" />
+            </svg>
+        `;
+
+        // Small Badge variants for Scores Panel
+        const BADGE_CROSS = `
+            <svg class="w-7 h-7 text-slate-100" viewBox="0 0 100 100">
+                <path d="M20 20 L80 80 M80 20 L20 80" stroke="currentColor" stroke-width="12" stroke-linecap="round" />
+            </svg>
+        `;
+        const BADGE_CIRCLE = `
+            <svg class="w-7 h-7 text-purple-400" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="28" stroke="currentColor" stroke-width="12" fill="none" />
+            </svg>
+        `;
+
+        // State variables
+        let gameMode = 'ai'; // 'ai' or 'pvp'
+        let p1Symbol = 'X'; // Player 1 Symbol
+        let p2Symbol = 'O'; // Player 2 Symbol
+        
+        let p1Name = "Invocador";
+        let p2Name = "Espectro CPU";
+
+        let scoreP1 = 0;
+        let scoreP2 = 0;
+        let scoreTies = 0;
+        let roundCounter = 1;
+
+        let activePlayer = 'X'; // Holds 'X' or 'O' depending on whose turn it is
+        let board = Array(9).fill(null);
+        let gameActive = false;
+        let history = [];
+
+        // Winning combinations
+        const WIN_PATTERNS = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Horizontal
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Vertical
+            [0, 4, 8], [2, 4, 6]             // Diagonals
+        ];
+
+        function selectMode(mode) {
+            gameMode = mode;
+            const btnAI = document.getElementById('btn-mode-ai');
+            const btnPVP = document.getElementById('btn-mode-pvp');
+            const p2Config = document.getElementById('p2-config-panel');
+
+            if (mode === 'ai') {
+                btnAI.className = "py-3 px-4 rounded-xl border border-purple-500/50 bg-[#240046]/30 text-slate-100 font-medium transition-all duration-300 shadow-[0_0_10px_rgba(157,78,221,0.2)]";
+                btnPVP.className = "py-3 px-4 rounded-xl border border-purple-950 bg-black/40 text-slate-400 font-medium transition-all duration-300";
+                
+                p2Config.classList.add('hidden', 'opacity-0');
+            } else {
+                btnPVP.className = "py-3 px-4 rounded-xl border border-purple-500/50 bg-[#240046]/30 text-slate-100 font-medium transition-all duration-300 shadow-[0_0_10px_rgba(157,78,221,0.2)]";
+                btnAI.className = "py-3 px-4 rounded-xl border border-purple-950 bg-black/40 text-slate-400 font-medium transition-all duration-300";
+                
+                p2Config.classList.remove('hidden');
+                setTimeout(() => p2Config.classList.remove('opacity-0'), 10);
+            }
+            playSound('click');
+        }
+
+        function selectSymbol(sym) {
+            p1Symbol = sym;
+            p2Symbol = (sym === 'X') ? 'O' : 'X';
+
+            const btnX = document.getElementById('symbol-x-btn');
+            const btnO = document.getElementById('symbol-o-btn');
+
+            if (sym === 'X') {
+                btnX.className = "flex flex-col items-center justify-center p-3 rounded-xl border-2 border-purple-500 bg-purple-950/30 text-white transition-all shadow-[0_0_15px_rgba(157,78,221,0.3)]";
+                btnO.className = "flex flex-col items-center justify-center p-3 rounded-xl border border-purple-950 bg-black/60 text-slate-500 hover:text-slate-200 transition-all";
+            } else {
+                btnO.className = "flex flex-col items-center justify-center p-3 rounded-xl border-2 border-purple-500 bg-purple-950/30 text-white transition-all shadow-[0_0_15px_rgba(157,78,221,0.3)]";
+                btnX.className = "flex flex-col items-center justify-center p-3 rounded-xl border border-purple-950 bg-black/60 text-slate-500 hover:text-slate-200 transition-all";
+            }
+            playSound('click');
+        }
+
+        function showNotification(msg) {
+            const container = document.getElementById('custom-alert');
+            const messageEl = document.getElementById('alert-message');
+            messageEl.textContent = msg;
+
+            container.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            container.classList.add('opacity-100');
+
+            setTimeout(() => {
+                container.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+                container.classList.remove('opacity-100');
+            }, 3000);
+        }
+
+        function startMatch() {
+            // Get inputs
+            const inputP1 = document.getElementById('p1-name').value.trim();
+            const inputP2 = document.getElementById('p2-name').value.trim();
+
+            p1Name = inputP1 !== "" ? inputP1 : "Invocador";
+            
+            if (gameMode === 'ai') {
+                p2Name = "El Espectro CPU";
+                document.getElementById('game-p2-role').textContent = "Espectro CPU";
+                document.getElementById('status-dot-p2').className = "w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block animate-pulse";
+            } else {
+                p2Name = inputP2 !== "" ? inputP2 : "Nigromante";
+                document.getElementById('game-p2-role').textContent = "Invocador II";
+                document.getElementById('status-dot-p2').className = "w-2.5 h-2.5 rounded-full bg-purple-500 inline-block";
+            }
+
+            // Sync visual panels with player info
+            document.getElementById('game-p1-name').textContent = p1Name;
+            document.getElementById('game-p2-name').textContent = p2Name;
+
+            document.getElementById('score-p1').textContent = scoreP1;
+            document.getElementById('score-p2').textContent = scoreP2;
+            document.getElementById('score-ties').textContent = scoreTies;
+            document.getElementById('counter-rounds').textContent = roundCounter;
+
+            // Injected Symbols badges
+            document.getElementById('p1-symbol-badge').innerHTML = p1Symbol === 'X' ? BADGE_CROSS : BADGE_CIRCLE;
+            document.getElementById('p2-symbol-badge').innerHTML = p2Symbol === 'X' ? BADGE_CROSS : BADGE_CIRCLE;
+
+            // Set up round state: Player 1 (the user) always starts the match
+            activePlayer = p1Symbol; 
+            board = Array(9).fill(null);
+            gameActive = true;
+
+            // Update Turn Banner
+            updateTurnBanner();
+
+            // Clear visual board representation
+            clearBoardDOM();
+
+            // Transition Screens
+            const setupScreen = document.getElementById('screen-setup');
+            const gameScreen = document.getElementById('screen-game');
+
+            setupScreen.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                setupScreen.classList.add('hidden');
+                gameScreen.classList.remove('hidden');
+                setTimeout(() => {
+                    gameScreen.classList.remove('opacity-0');
+                }, 50);
+            }, 300);
+
+            playSound('win'); // Eerie welcoming gothic chime
+            showNotification(`¡El portal se ha abierto! Es turno de ${p1Name}`);
+        }
+
+        function updateTurnBanner() {
+            const activePlayerName = (activePlayer === p1Symbol) ? p1Name : p2Name;
+            document.getElementById('current-turn-name').textContent = activePlayerName;
+
+            // Highlight Active Panel
+            const panelP1 = document.getElementById('panel-p1');
+            const panelP2 = document.getElementById('panel-p2');
+
+            if (activePlayer === p1Symbol) {
+                panelP1.className = "gothic-panel rounded-2xl p-5 flex items-center justify-between transition-all duration-300 border-l-4 border-l-purple-500 shadow-[0_0_15px_rgba(157,78,221,0.2)]";
+                panelP2.className = "gothic-panel rounded-2xl p-5 flex items-center justify-between transition-all duration-300 opacity-60";
+            } else {
+                panelP2.className = "gothic-panel rounded-2xl p-5 flex items-center justify-between transition-all duration-300 border-r-4 border-r-purple-500 shadow-[0_0_15px_rgba(157,78,221,0.2)]";
+                panelP1.className = "gothic-panel rounded-2xl p-5 flex items-center justify-between transition-all duration-300 opacity-60";
+            }
+        }
+
+        function clearBoardDOM() {
+            for (let i = 0; i < 9; i++) {
+                const cell = document.getElementById(`cell-${i}`);
+                cell.innerHTML = "";
+                cell.className = "gothic-cell rounded-lg flex items-center justify-center p-4 focus:outline-none";
+                cell.disabled = false;
+            }
+        }
+
+        function cellClicked(index) {
+            if (!gameActive || board[index] !== null) return;
+
+            makeMove(index);
+
+            // If playing against CPU and match hasn't ended, queue CPU move
+            if (gameActive && gameMode === 'ai' && activePlayer === p2Symbol) {
+                disableAllBoardCells();
+                setTimeout(() => {
+                    playCPUTurn();
+                }, 800); // Haunted hesitation
+            }
+        }
+
+        function makeMove(index) {
+            board[index] = activePlayer;
+            const cell = document.getElementById(`cell-${index}`);
+            
+            // Set SVG
+            cell.innerHTML = activePlayer === 'X' ? SVG_CROSS : SVG_CIRCLE;
+            cell.disabled = true;
+
+            playSound('click');
+
+            // Quick check
+            if (checkWinner()) {
+                handleRoundEnd('win');
+            } else if (board.every(cell => cell !== null)) {
+                handleRoundEnd('tie');
+            } else {
+                // Swap Turn
+                activePlayer = activePlayer === 'X' ? 'O' : 'X';
+                updateTurnBanner();
+                enableEmptyCells();
+            }
+        }
+
+        function disableAllBoardCells() {
+            for (let i = 0; i < 9; i++) {
+                document.getElementById(`cell-${i}`).disabled = true;
+            }
+        }
+
+        function enableEmptyCells() {
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === null) {
+                    document.getElementById(`cell-${i}`).disabled = false;
+                }
+            }
+        }
+
+        function playCPUTurn() {
+            // Decides best/spooky move for AI (The Specter)
+            // Minimax or dynamic logic. Let's make a smart Gothic AI that values winning and blocking!
+            let targetCell = -1;
+
+            // 1. Can AI Win in this move?
+            targetCell = findCompletingCell(p2Symbol);
+            
+            // 2. Can AI block Player from winning?
+            if (targetCell === -1) {
+                targetCell = findCompletingCell(p1Symbol);
+            }
+
+            // 3. Take Center if available
+            if (targetCell === -1 && board[4] === null) {
+                targetCell = 4;
+            }
+
+            // 4. Random Corner
+            if (targetCell === -1) {
+                const corners = [0, 2, 6, 8].filter(i => board[i] === null);
+                if (corners.length > 0) {
+                    targetCell = corners[Math.floor(Math.random() * corners.length)];
+                }
+            }
+
+            // 5. Random leftovers
+            if (targetCell === -1) {
+                const available = board.map((val, idx) => val === null ? idx : null).filter(val => val !== null);
+                targetCell = available[Math.floor(Math.random() * available.length)];
+            }
+
+            if (targetCell !== -1) {
+                makeMove(targetCell);
+            }
+        }
+
+        // Helper to check for a cell completing a winning pattern
+        function findCompletingCell(symbol) {
+            for (const pattern of WIN_PATTERNS) {
+                const [a, b, c] = pattern;
+                const vals = [board[a], board[b], board[c]];
+                const matches = vals.filter(v => v === symbol).length;
+                const empty = vals.filter(v => v === null).length;
+
+                if (matches === 2 && empty === 1) {
+                    if (board[a] === null) return a;
+                    if (board[b] === null) return b;
+                    if (board[c] === null) return c;
+                }
+            }
+            return -1;
+        }
+
+        function checkWinner() {
+            for (const pattern of WIN_PATTERNS) {
+                const [a, b, c] = pattern;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    // Highlight the winning row
+                    highlightWinningCells(pattern);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function highlightWinningCells(pattern) {
+            pattern.forEach(idx => {
+                const cell = document.getElementById(`cell-${idx}`);
+                cell.className += " border-[#9d4edd] shadow-[0_0_20px_rgba(157,78,221,1)] bg-purple-950/40 scale-105 duration-500 z-10";
+            });
+        }
+
+        function handleRoundEnd(result) {
+            gameActive = false;
+            disableAllBoardCells();
+
+            let winnerName = "";
+            let description = "";
+            let symbolIcon = "";
+
+            if (result === 'win') {
+                const winnerSymbol = activePlayer;
+                const loserSymbol = activePlayer === 'X' ? 'O' : 'X';
+                
+                if (winnerSymbol === p1Symbol) {
+                    scoreP1++;
+                    winnerName = p1Name;
+                    description = `"${p1Name} desafió las leyes de la cripta y talló su blasón victorioso."`;
+                } else {
+                    scoreP2++;
+                    winnerName = p2Name;
+                    description = `"${p2Name} desató su dominio absoluto, hundiendo al rival en las catacumbas."`;
+                }
+
+                symbolIcon = winnerSymbol === 'X' ? SVG_CROSS : SVG_CIRCLE;
+                
+                document.getElementById('modal-title').textContent = `¡${winnerName} reclama victoria!`;
+                document.getElementById('modal-subtitle').textContent = `RONDA ${roundCounter} CONCLUIDA`;
+                document.getElementById('modal-desc').textContent = description;
+                document.getElementById('modal-winner-symbol').innerHTML = symbolIcon;
+
+                // Sync scores
+                document.getElementById('score-p1').textContent = scoreP1;
+                document.getElementById('score-p2').textContent = scoreP2;
+
+                // Spooky church bell chime
+                playSound('win');
+
+                // Chronicle ledger update
+                addChronicle(roundCounter, winnerName, `venció con gloria reclamando tres casillas en línea.`);
+
+            } else {
+                scoreTies++;
+                document.getElementById('score-ties').textContent = scoreTies;
+
+                document.getElementById('modal-title').textContent = "El Vacío reclama el empate";
+                document.getElementById('modal-subtitle').textContent = `RONDA ${roundCounter} EMPATADA`;
+                document.getElementById('modal-desc').textContent = `"Ningún conjuro prevaleció. Las almas quedan suspendidas en el olvido."`;
+                document.getElementById('modal-winner-symbol').innerHTML = `
+                    <svg class="w-12 h-12 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+                    </svg>
+                `;
+
+                // Spooky low sweep wind tone
+                playSound('tie');
+
+                addChronicle(roundCounter, "La Nada", `reclamó las almas de ambos contendientes por falta de resolución.`);
+            }
+
+            // Launch Winner Modal
+            const modal = document.getElementById('winner-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        function addChronicle(roundNum, winner, action) {
+            const feed = document.getElementById('chronicle-feed');
+            const emptyLabel = document.getElementById('chronicle-empty');
+
+            if (emptyLabel) {
+                emptyLabel.remove();
+            }
+
+            const log = document.createElement('div');
+            log.className = "p-3 rounded-lg bg-black/60 border border-purple-950 hover:border-purple-800 transition-all text-left flex flex-col gap-1";
+            
+            // Format time
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+
+            log.innerHTML = `
+                <div class="flex justify-between items-center text-[10px] text-purple-500 font-gothicSub">
+                    <span>RONDA #${roundNum}</span>
+                    <span>${timeStr}</span>
+                </div>
+                <p class="text-xs text-slate-300">
+                    <strong class="text-purple-400 font-gothicSub font-bold">${winner}</strong> ${action}
+                </p>
+            `;
+
+            feed.prepend(log);
+        }
+
+        function closeWinnerModalAndNext() {
+            const modal = document.getElementById('winner-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            
+            roundCounter++;
+            document.getElementById('counter-rounds').textContent = roundCounter;
+
+            // Start new board
+            resetBoardOnly();
+        }
+
+        function closeModalOnly() {
+            const modal = document.getElementById('winner-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        function resetBoardOnly() {
+            board = Array(9).fill(null);
+            clearBoardDOM();
+            
+            // Player 1 (the user) always starts the consecutive rounds
+            activePlayer = p1Symbol;
+            gameActive = true;
+
+            updateTurnBanner();
+            
+            // Since activePlayer is always the human player, we just enable the empty cells
+            enableEmptyCells();
+
+            playSound('click');
+            showNotification(`Nueva ronda conjurada. Turno inicial de ${p1Name}`);
+        }
+
+        function confirmResetAll() {
+            // Reset scores and round counters
+            scoreP1 = 0;
+            scoreP2 = 0;
+            scoreTies = 0;
+            roundCounter = 1;
+
+            document.getElementById('score-p1').textContent = scoreP1;
+            document.getElementById('score-p2').textContent = scoreP2;
+            document.getElementById('score-ties').textContent = scoreTies;
+            document.getElementById('counter-rounds').textContent = roundCounter;
+
+            // Clear history Book of Souls
+            const feed = document.getElementById('chronicle-feed');
+            if (feed) {
+                feed.innerHTML = `
+                    <div id="chronicle-empty" class="text-center py-10 text-zinc-600 italic">
+                        El libro ha sido quemado y reescrito. Aguardando el veredicto del primer duelo...
+                    </div>
+                `;
+            }
+
+            // Return board to blank state
+            board = Array(9).fill(null);
+            clearBoardDOM();
+
+            // Redirect smoothly to setup screen
+            backToSetup();
+            
+            showNotification("Almas liberadas. Configura un nuevo combate.");
+        }
+
+        function backToSetup() {
+            const setupScreen = document.getElementById('screen-setup');
+            const gameScreen = document.getElementById('screen-game');
+
+            // Reset scores for safe return
+            scoreP1 = 0;
+            scoreP2 = 0;
+            scoreTies = 0;
+            roundCounter = 1;
+
+            gameScreen.classList.add('opacity-0');
+            setTimeout(() => {
+                gameScreen.classList.add('hidden');
+                setupScreen.classList.remove('hidden');
+                setTimeout(() => {
+                    setupScreen.classList.remove('opacity-0', 'scale-95');
+                }, 50);
+            }, 300);
+
+            playSound('click');
+        }
+
+        // Generate gorgeous background floating ashes / purple embers
+        function setupParticles() {
+            const container = document.getElementById('ambient-particles');
+            const count = 35;
+
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = "absolute rounded-full bg-purple-500/30 blur-[1px] pointer-events-none";
+                
+                // Random size
+                const size = Math.random() * 4 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+
+                // Random horizontal positioning
+                particle.style.left = `${Math.random() * 100}vw`;
+                
+                // Random vertical positioning
+                particle.style.top = `${Math.random() * 100}vh`;
+
+                // Custom float speeds
+                const duration = Math.random() * 8 + 6;
+                const delay = Math.random() * -10;
+                particle.style.animation = `floatParticles ${duration}s infinite linear`;
+                particle.style.animationDelay = `${delay}s`;
+
+                // Random custom horizontal drift using custom margins or animations
+                particle.style.opacity = Math.random() * 0.4;
+
+                container.appendChild(particle);
+            }
+        }
+
+        // Initialize things onload
+        window.onload = function() {
+            setupParticles();
+        }
+    </script>
+</body>
+</html>
